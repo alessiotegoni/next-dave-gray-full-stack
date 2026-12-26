@@ -1,0 +1,32 @@
+import { Column } from "@tanstack/react-table";
+import DebouncedInput from "./DebounceInput";
+
+type Props<T> = {
+  column: Column<T, unknown>;
+  filteredRows: string[];
+};
+
+export default function Filter<T>({ column, filteredRows }: Props<T>) {
+  const columnFilterValue = column.getFilterValue() as string;
+
+  const uniqueFilteredValues = new Set(filteredRows);
+  const sortedUniqueValues = Array.from(uniqueFilteredValues).sort();
+
+  return (
+    <>
+      <datalist id={column.id + "list"}>
+        {sortedUniqueValues.map((value, i) => (
+          <option value={value} key={`${i}-${column.id}`} />
+        ))}
+      </datalist>
+      <DebouncedInput
+        type="text"
+        value={columnFilterValue ?? ""}
+        onChange={(value) => column.setFilterValue(value)}
+        placeholder={`Search... (${sortedUniqueValues.length})`}
+        className="w-full border shadow rounded bg-card"
+        list={column.id + "list"}
+      />
+    </>
+  );
+}
